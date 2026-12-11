@@ -657,47 +657,117 @@ body {
 
 @media (max-width: 768px) {
   .site-header {
-    padding: 1rem 1.15rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .brand-mark {
+    font-size: 0.88rem;
+    letter-spacing: 0.08em;
+    padding: 0.25rem 0.1rem;
   }
 
   .header-actions {
-    gap: 0.45rem;
+    gap: 0.4rem;
   }
 
   .header-actions .btn {
-    padding: 0.62rem 0.85rem;
-    font-size: 0.78rem;
+    padding: 0.56rem 0.78rem;
+    font-size: 0.76rem;
   }
 
+  /* Keep cover title sized to the actual mobile viewport width, cleanly centered */
   .cover-title-layer {
-    padding-top: 28%;
+    padding-top: 0;
+    align-items: flex-start;
   }
 
   .cover-title {
-    font-size: clamp(2.2rem, 10.5vw, 3.8rem);
+    margin-top: 23dvh;
+    font-size: clamp(1.45rem, 6.4vw, 2.5rem);
+    letter-spacing: 0.03em;
+    text-indent: 0.03em;
+    max-width: 92vw;
   }
 
+  /* Bottom-anchored editorial cards on portrait so faces & haircuts stay 100% unobstructed in the upper 65% */
   .beat-s2,
   .beat-s3,
-  .beat-s4,
-  .beat-s5 {
-    left: 1.25rem;
-    right: 1.25rem;
-    top: clamp(4.7rem, 12dvh, 6.4rem);
+  .beat-s4 {
+    left: 1.2rem;
+    right: 1.2rem;
+    top: auto;
+    bottom: clamp(1.4rem, 4.5dvh, 2.8rem);
     max-width: none;
+  }
+
+  .beat-s5 {
+    left: 1.2rem;
+    right: 1.2rem;
+    top: auto;
+    bottom: clamp(1.4rem, 4dvh, 2.6rem);
+    max-width: none;
+  }
+
+  .beat-copy h2 {
+    font-size: clamp(1.5rem, 6.8vw, 2.05rem);
+    line-height: 1.08;
+    margin-bottom: 0.55rem;
+  }
+
+  .beat-copy p {
+    font-size: 0.92rem;
+    line-height: 1.48;
+    max-width: none;
+  }
+
+  /* On mobile portrait, Scenes 2-5 copy sits cleanly over dark lower-third surfaces */
+  .beat-s4.tone-dark h2,
+  .beat-s5.tone-dark h2 {
+    color: var(--ink-light);
+  }
+
+  .beat-s4.tone-dark p,
+  .beat-s5.tone-dark p,
+  .beat-s5 .finale-address {
+    color: var(--ink-light-body);
+  }
+
+  .beat-s5 .btn-primary {
+    background-color: var(--accent-gold);
+    color: var(--ink-dark);
+    border-color: var(--accent-gold);
+  }
+
+  .beat-s5 .btn-secondary {
+    background-color: #1D1B18;
+    color: var(--ink-light);
+    border-color: var(--border-light);
   }
 
   .beat-copy::before {
     content: "";
     position: absolute;
-    inset: -2.4rem -1.8rem -2.6rem -1.8rem;
+    inset: -3.2rem -1.8rem -2.4rem -1.8rem;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(closest-side, rgba(245, 241, 233, 0.9) 45%, rgba(245, 241, 233, 0) 100%);
+    background: linear-gradient(to top, rgba(16, 15, 13, 0.92) 55%, rgba(16, 15, 13, 0.65) 82%, rgba(16, 15, 13, 0) 100%);
   }
 
-  .beat-copy.tone-light::before {
-    background: radial-gradient(closest-side, rgba(20, 19, 17, 0.88) 45%, rgba(20, 19, 17, 0) 100%);
+  .finale-actions {
+    margin-top: 0.95rem;
+    gap: 0.6rem;
+  }
+
+  .finale-actions .btn-lg {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 0.82rem 1rem;
+    font-size: 0.86rem;
+  }
+
+  .finale-address {
+    margin-top: 0.9rem;
+    font-size: 0.82rem;
   }
 
   .form-grid-2 {

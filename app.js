@@ -226,7 +226,11 @@
     const py = isReducedMotion || isCoarsePointer ? 0 : ptrY;
     const m = isReducedMotion ? 0 : 1;
 
-    // 1. Minimal Corner Header: hidden & inert at p = 0; light-ink on dark Scenes 1-3, dark-ink on bright Scenes 4-5
+    // Portrait/narrow-screen focal camera offset (0 on desktop >= 1.15 aspect, 1 on mobile portrait)
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const mob = clamp((1.05 - aspect) / 0.55, 0, 1);
+
+    // 1. Minimal Corner Header: hidden & inert at p = 0
     const showHeader = p >= 0.035;
     if (showHeader) {
       header.classList.add('is-visible');
@@ -235,7 +239,9 @@
       header.classList.remove('is-visible');
       header.setAttribute('inert', '');
     }
-    const headerTheme = p < 0.625 ? 'light-ink' : 'dark-ink';
+    // On mobile portrait, Scene 5 pans right onto the dark walnut/gold salon mirrors so light-ink header reads best
+    const headerTheme =
+      p < 0.625 || (mob > 0.5 && p >= 0.85) ? 'light-ink' : 'dark-ink';
     if (header.getAttribute('data-theme') !== headerTheme) {
       header.setAttribute('data-theme', headerTheme);
     }
@@ -256,9 +262,11 @@
     // 3. Scene 1: Flagship Nero Marquina Cover + Z-Sandwiched FINAL TOUCH
     if (s1Active) {
       const t = invLerp(0, T12_SWAP, p);
+      // On mobile portrait, pan s1-scene slightly left (-12%) so the glowing gold doors sit cleanly behind the chair
+      const s1Pan = -12.0 * mob;
       applyTransform(
         layers.s1Scene,
-        lerp(0, -1.2, t) * m + px * 0.45,
+        s1Pan + lerp(0, -1.2, t) * m + px * 0.45,
         lerp(0, -3.2, t) * m + py * 0.35,
         lerp(1.03, 1.13, t * m)
       );
@@ -268,10 +276,15 @@
       layers.coverTitle.style.visibility = titleFade <= 0.01 ? 'hidden' : 'visible';
       layers.coverTitle.style.transform = `translate3d(${(px * 0.65).toFixed(3)}%, ${(lerp(0, -18, t) * m + py * 0.4).toFixed(3)}%, 0) scale(${lerp(1, 1.07, t * m).toFixed(4)})`;
 
+      // On mobile portrait, nudge the barber chair (+11%) right into the center-left of the 390px viewport
       const midTy = Math.max(0, lerp(0, 5.2, t) * m + py * 0.55);
-      applyTransform(layers.s1Mid, lerp(0, -2.5, t) * m - px * 0.95, midTy, lerp(1.0, 1.14, t * m));
+      applyTransform(
+        layers.s1Mid,
+        11.0 * mob + lerp(0, -2.5, t) * m - px * 0.95,
+        midTy,
+        lerp(1.0, 1.14, t * m)
+      );
 
-      // Zoom s1-near smoothly past camera as scroll begins so top-left FINAL TOUCH sits on uniform black marble
       const nearPush = smoothstep(invLerp(0, 0.075, p));
       const nearBlur = lerp(0, 3.0, smoothstep(invLerp(0.05, 0.145, p))) * m;
       applyTransform(layers.s1Near, -px * 1.4, -py * 0.9, lerp(1.02, 1.62, nearPush * m), nearBlur);
@@ -295,17 +308,18 @@
     // 5. Scene 2: Master Craft by D'prince
     if (s2Active) {
       const t = invLerp(T12_SWAP, T23_END, p);
+      // On mobile portrait, pan left (-17.5%) to center D'prince & young client cleanly in frame
+      const s2Pan = -17.5 * mob;
       applyTransform(
         layers.s2Scene,
-        lerp(1.2, -1.6, t) * m + px * 0.45,
+        s2Pan + lerp(1.2, -1.6, t) * m + px * 0.45,
         lerp(0.5, -0.7, t) * m + py * 0.35,
         lerp(1.04, 1.11, t * m)
       );
-      const midTx = Math.min(0, lerp(-0.5, -5.5, t) * m - px * 0.9);
+      const midTx = Math.min(0, lerp(-0.5, -5.5, t) * m - px * 0.9) - 18.0 * mob;
       const midTy = Math.max(0, lerp(0.5, 4.4, t) * m - py * 0.65);
       applyTransform(layers.s2Mid, midTx, midTy, lerp(1.02, 1.09, t * m));
 
-      // Tuck 20%-wide right walnut frame cleanly outward (+7% -> +13%) so barber & client stay wide open
       const nearTx = Math.max(6.5, lerp(7.0, 13.5, t) * m - px * 1.4);
       applyTransform(layers.s2Near, nearTx, 0, lerp(1.03, 1.11, t * m), 1.4);
     }
@@ -327,17 +341,18 @@
     // 7. Scene 3: Sculpted Color & Geometric Razor Work
     if (s3Active) {
       const t = invLerp(T23_END, T34_END, p);
+      // On mobile portrait, pan right (+21%) to center the copper-auburn geometric undercut client
+      const s3Pan = 21.0 * mob;
       applyTransform(
         layers.s3Scene,
-        lerp(-1.4, 1.5, t) * m + px * 0.45,
+        s3Pan + lerp(-1.4, 1.5, t) * m + px * 0.45,
         lerp(0.4, -0.8, t) * m + py * 0.35,
         lerp(1.04, 1.11, t * m)
       );
-      const midTx = Math.max(0, lerp(0.5, 6.2, t) * m - px * 0.95);
+      const midTx = Math.max(0, lerp(0.5, 6.2, t) * m - px * 0.95) + 18.0 * mob;
       const midTy = Math.max(0, lerp(0.5, 4.6, t) * m - py * 0.65);
       applyTransform(layers.s3Mid, midTx, midTy, lerp(1.02, 1.09, t * m));
 
-      // Keep dark walnut/gold mullion framing the left edge (-1% -> -4%) so top-left FINAL TOUCH sits on rich dark walnut
       const nearTx = Math.min(-0.6, lerp(-0.8, -4.2, t) * m - px * 1.1);
       applyTransform(layers.s3Near, nearTx, 0, lerp(1.03, 1.11, t * m), 1.1);
     }
@@ -359,17 +374,18 @@
     // 9. Scene 4: Razor-Clean Skin Fades for Every Generation
     if (s4Active) {
       const t = invLerp(T34_END, T45_END, p);
+      // On mobile portrait, pan left (-12%) to center the young client's high skin fade & hairline
+      const s4Pan = -12.0 * mob;
       applyTransform(
         layers.s4Scene,
-        lerp(1.2, -1.5, t) * m + px * 0.45,
+        s4Pan + lerp(1.2, -1.5, t) * m + px * 0.45,
         lerp(0.8, -0.9, t) * m + py * 0.35,
         lerp(1.04, 1.11, t * m)
       );
-      const midTx = Math.min(0, lerp(-0.5, -5.6, t) * m - px * 0.9);
+      const midTx = Math.min(0, lerp(-0.5, -5.6, t) * m - px * 0.9) - 18.0 * mob;
       const midTy = Math.max(0, lerp(0.5, 4.6, t) * m - py * 0.65);
       applyTransform(layers.s4Mid, midTx, midTy, lerp(1.02, 1.09, t * m));
 
-      // Tuck 20%-wide right oak jamb outward (+7.5% -> +13.5%) so the young client stays completely unobstructed
       const nearTx = Math.max(7.0, lerp(7.5, 13.8, t) * m - px * 1.35);
       applyTransform(layers.s4Near, nearTx, 0, lerp(1.03, 1.12, t * m), 1.2);
     }
@@ -391,17 +407,18 @@
     // 11. Scene 5: Closing Luxury Unisex Salon Finale
     if (s5Active) {
       const t = invLerp(T45_END, 1.0, p);
+      // On mobile portrait, pan left (-24.5%) so the luxury walnut, Carrara marble & brushed-gold mirror station shines
+      const s5Pan = -24.5 * mob;
       applyTransform(
         layers.s5Scene,
-        lerp(1.1, -0.6, t) * m + px * 0.4,
+        s5Pan + lerp(1.1, -0.6, t) * m + px * 0.4,
         lerp(-0.5, 0.4, t) * m + py * 0.3,
         lerp(1.08, 1.02, t * m)
       );
-      const midTx = Math.max(0.4, lerp(5.5, 0.4, t) * m - px * 0.85);
+      const midTx = Math.max(0.4, lerp(5.5, 0.4, t) * m - px * 0.85) + 18.0 * mob;
       const midTy = Math.max(0.4, lerp(4.2, 0.4, t) * m - py * 0.55);
       applyTransform(layers.s5Mid, midTx, midTy, lerp(1.08, 1.02, t * m));
 
-      // Tuck 20%-wide right doorway reveal outward (+12% -> +7.5%) so the right mirror & barber chair shine
       const nearTx = Math.max(7.2, lerp(13.0, 7.6, t) * m - px * 1.3);
       applyTransform(layers.s5Near, nearTx, 0, lerp(1.11, 1.03, t * m), 1.0);
     }
